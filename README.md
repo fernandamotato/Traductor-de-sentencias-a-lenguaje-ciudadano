@@ -58,8 +58,8 @@ Marca cada hito cuando lo termines. Los hitos siguen las sesiones del curso.
 - [x] **M1 — Asistente con instrucciones v1** *(Sesión 1–2)*: redactaste las instrucciones guardadas en [`prompts/sistema_v1.md`](prompts/sistema_v1.md).
 - [x] **M2 — Casos de prueba documentados** *(Sesión 2)*: tienes 5 casos de prueba guardados en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md).
 - [x] **M3 — Corpus conectado (RAG)** *(Sesión 3)*: normas cargadas en [`corpus/README.md`](corpus/README.md).
-- [ ] **M4 — Interfaz web desplegada** *(Sesión 4)*: tu herramienta tiene **URL pública** y tu primer usuario real la probó.
-- [ ] **M5 — Análisis crítico y demo** *(Sesión 5)*: Parte 7 completada + presentación de 5 minutos.
+- [x] **M4 — Interfaz web desplegada** *(Sesión 4)*: tu herramienta tiene **URL pública** y tu primer usuario real la probó.
+- [x] **M5 — Análisis crítico y demo** *(Sesión 5)*: Parte 7 completada + presentación de 5 minutos.
 
 ### Bitácora de avance semanal
 | Semana | Qué hice | Enlace/captura | Dudas para la clase |
