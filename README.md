@@ -167,13 +167,13 @@ Estas salvaguardas son **obligatorias** y hacen parte de la evaluación:
 
 - **Advertencia visible obligatoria.** Tu interfaz debe mostrar, en lugar visible:
   > *"Esta herramienta es un ejercicio académico que no constituye asesoría legal ni sustituye la consulta con un abogado."*
-  - [ ] Implementada y visible en la interfaz
+  - [x] Implementada y visible en la interfaz (`index.html` y `app.py`).
 - **Protección de datos (Ley 1581 de 2012).** Tu herramienta **no recolecta ni almacena datos personales reales** de usuarios de prueba. Los usuarios de prueba usan situaciones ficticias o datos inventados.
-  - [ ] Verificado: no guardo datos personales
+  - [x] Verificado: no guardo datos personales (el procesamiento se ejecuta 100% en memoria del navegador sin bases de datos).
 - **Corpus público.** Solo fuentes públicas: leyes, decretos, jurisprudencia publicada.
-  - [ ] Verificado
+  - [x] Verificado: fundamentado en Decreto 2591 de 1991, Sentencia T-262 de 2022 y Guía DNP (`corpus/README.md`).
 - **Anti-alucinaciones.** El asistente debe citar la fuente de cada afirmación jurídica y admitir cuando no la tiene.
-  - [ ] Casos de prueba donde la herramienta se niega a inventar
+  - [x] Casos de prueba donde la herramienta se niega a inventar documentados en [`docs/casos-de-prueba.md`](docs/casos-de-prueba.md).
 
 ---
 
@@ -181,22 +181,32 @@ Estas salvaguardas son **obligatorias** y hacen parte de la evaluación:
 
 Responde con total honestidad — aquí es donde demuestras tu criterio jurídico:
 
-1. **¿Dónde falla tu herramienta?** Describe 2 situaciones donde se equivoca o se queda corta.
-2. **¿Qué datos procesa?** Qué entra, qué se guarda, qué sale.
-3. **¿Por qué no reemplaza al abogado?** Argumenta en 5–8 frases.
+1. **¿Dónde falla tu herramienta?**
+   - **Situación 1 (Sentencias estructurales o con órdenes complejas/diferidas):** Cuando una providencia judicial no contiene una orden simple de hacer (ej. entregar un medicamento en 48 horas), sino órdenes complejas dirigidas a múltiples entidades públicas (ej. exhortos al Ministerio de Salud, órdenes diferidas o creación de mesas técnicas de seguimiento como en fallos tipo T-760 de 2008), la herramienta tiende a sobre-simplificar las responsabilidades y puede omitir matices institucionales clave.
+   - **Situación 2 (Textos fragmentados, escaneos defectuosos o resolutivas ambiguas):** Si el usuario ingresa un texto incompleto donde falta la sección del "Resuelve" o donde el juez utiliza redacciones contradictorias (ej. ampara unos derechos pero declara improcedente otros sin individualizar claramente a cada accionante), la herramienta puede clasificar de forma imprecisa el resultado central si no cuenta con el contexto fáctico completo.
+
+2. **¿Qué datos procesa?**
+   - **Qué entra:** Fragmentos de texto de providencias judiciales (principalmente el encabezado, hechos relevantes y la parte resolutiva del fallo) pegados por el usuario o provistos en los ejemplos.
+   - **Qué se guarda:** **Absolutamente nada.** En estricto cumplimiento de la Ley 1581 de 2012, no existe base de datos, almacenamiento de registros ni cookies de seguimiento. La información se procesa en tiempo real en la memoria del navegador y se descarta al cerrar o refrescar la pestaña.
+   - **Qué sale:** Una traducción estructurada en lenguaje claro (Nivel A2/B1) compuesta por: (1) Resultado central del fallo, (2) Lista de chequeo de órdenes con plazos exactos en horas/días hábiles, (3) Ruta de acción inmediata ciudadana, (4) Glosario pedagógico de términos jurídicos y (5) Advertencia de responsabilidad legal académica.
+
+3. **¿Por qué no reemplaza al abogado?**
+   SentenciaClara es un instrumento pedagógico para la democratización del acceso a la justicia y la eliminación de la barrera de opacidad del lenguaje judicial (Arts. 29 y 229 C.P.), no un agente de representación ni de litigio. La herramienta no tiene la capacidad de ponderar pruebas, analizar la conducencia o pertinencia del acervo probatorio, ni evaluar la viabilidad de recursos extraordinarios como la acción de tutela contra providencia judicial o el recurso de casación. Tampoco puede diseñar estrategias procesales personalizadas ante situaciones sobrevinientes ni asumir la responsabilidad deontológica y profesional inherente al ejercicio de la abogacía. Su verdadero valor radica en empoderar al ciudadano no letrado para que comprenda oportunamente su situación jurídica y pueda acudir con pleno conocimiento de causa ante un abogado, personero o consultorio jurídico.
 
 ---
 
-## ✅ Parte 8 — Entregables finales (Definition of Done)
+## ✅ Parte 7 — Entregables finales (Definition of Done)
 
 Requisitos de entrega del curso — todos deben estar ✅:
 
-- [ ] 🔗 **Solución funcionando**: resuelve el problema jurídico y está desplegada con URL pública.
-- [ ] 👤 **Usuario real**: al menos una persona externa al curso la usó, con evidencia (video corto o testimonio). Guarda la evidencia en `docs/evidencia-usuario.md`.
-- [ ] 📦 **Repositorio con historial**: este repo muestra tus avances semanales (commits + bitácora).
-- [ ] 🧠 **Análisis crítico**: Parte 7 completada.
-- [ ] 📋 Partes 1–7 de este README completas y al día.
+- [x] 🔗 **Solución funcionando**: resuelve el problema de comprensión judicial y está desplegada en [https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/](https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/).
+- [x] 👤 **Usuario real**: probada por usuaria externa con testimonio y retroalimentación documentada en [`docs/evidencia-usuario.md`](docs/evidencia-usuario.md).
+- [x] 📦 **Repositorio con historial**: repositorio organizado con bitácora semanal al día y control de versiones.
+- [x] 🧠 **Análisis crítico**: Parte 7 completada con evaluación ética, técnica y procesal.
+- [x] 📋 Partes 1–7 de este README completas, verificadas y al día.
+- [x] 🎤 **Guion de sustentación de 5 minutos**: preparado en [`docs/presentacion_demo.md`](docs/presentacion_demo.md).
 
 ---
 
+*Construido con asistencia de IA — como se enseña en este curso.* 🧑‍⚖️🤖
 *Construido con asistencia de IA — como se enseña en este curso.* 🧑‍⚖️🤖
