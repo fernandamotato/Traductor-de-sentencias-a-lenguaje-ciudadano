@@ -96,8 +96,8 @@ Pídele a tu agente de IA que te explique esta arquitectura con tu proyecto conc
 
 ## 🚀 Parte 4 — Ruta de despliegue
 
-- [x] **M4 — Interfaz web desplegada** *(Sesión 4)*: tu herramienta tiene **URL pública**: https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/
-
+- [x] **M4 — Interfaz web desplegada** *(Sesión 4)*: tu herramienta tiene **URL pública**: https:[//fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/
+](https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/)
 ### Opción A — Vercel ⭐ (recomendada, la del curso)
 1. Sube tu código a este repo de GitHub (ya lo tienes ✅).
 2. Crea cuenta gratis en [vercel.com](https://vercel.com) con tu GitHub.
@@ -117,7 +117,7 @@ Si necesitas algo que Vercel no ofrece (ej. procesos de fondo, bases de datos pe
 - [x] URL pública funciona en el navegador de otra persona (verificada en celular y computador)
 - [x] La advertencia de la Parte 6 y 7 es **visible** en la interfaz
 - [x] No hay API keys ni secretos en el código
-- [x] Anota la URL aquí: ** https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/**
+- [x] Anota la URL aquí: ** [https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/](https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/)**
 
 > El dominio propio (.com, .co) **no es necesario** — la URL gratuita de Vercel/Render es suficiente para el curso.
 
