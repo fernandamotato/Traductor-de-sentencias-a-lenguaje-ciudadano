@@ -117,7 +117,7 @@ Si necesitas algo que Vercel no ofrece (ej. procesos de fondo, bases de datos pe
 - [x] URL pública funciona en el navegador de otra persona (verificada en celular y computador)
 - [x] La advertencia de la Parte 6 y 7 es **visible** en la interfaz
 - [x] No hay API keys ni secretos en el código
-- [x] Anota la URL aquí: ** [https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/](https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/)**
+- [x] Anota la URL aquí: ** (https://fernandamotato.github.io/Traductor-de-sentencias-a-lenguaje-ciudadano/)**
 
 > El dominio propio (.com, .co) **no es necesario** — la URL gratuita de Vercel/Render es suficiente para el curso.
 
