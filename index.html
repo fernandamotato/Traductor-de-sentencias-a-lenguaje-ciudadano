@@ -3,128 +3,411 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SentenciaClara | Traductor de Sentencias</title>
+    <title>SentenciaClara | Traductor de Sentencias con IA</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
-    <style>body { font-family: 'Inter', sans-serif; }</style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
 </head>
-<body class="bg-slate-50 min-h-screen py-10 px-4">
-    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8">
+<body class="bg-slate-50 min-h-screen py-8 px-4">
+    <div class="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl border border-slate-200 p-6 md:p-8">
         
-        <!-- Encabezado -->
         <div class="text-center mb-6">
-            <h1 class="text-3xl font-bold text-blue-900 flex items-center justify-center gap-2">
+            <div class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 border border-blue-200 rounded-full text-blue-700 text-xs font-semibold mb-2">
+                <span>🤖</span> Potenciado por Inteligencia Artificial (LLM)
+            </div>
+            <h1 class="text-3xl font-extrabold text-blue-950 flex items-center justify-center gap-2">
                 <span>⚖️</span> SentenciaClara
             </h1>
-            <p class="text-slate-600 text-sm mt-1">Tu sentencia judicial en español cotidiano · Pontificia Universidad Javeriana</p>
+            <p class="text-slate-600 text-sm mt-1">Traductor de sentencias judiciales a lenguaje ciudadano · Pontificia Universidad Javeriana</p>
         </div>
 
-        <!-- Advertencia Legal -->
-        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-6">
+        <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl mb-6">
             <p class="text-xs text-amber-900 leading-relaxed">
-                ⚠️ <strong>Aviso Legal Obligatorio:</strong> Esta herramienta es un prototipo académico desarrollado en la clase de Derecho e IA. <strong>No constituye asesoría legal</strong> ni sustituye la consulta con un abogado o consultorio jurídico.
+                ⚠️ <strong>Aviso Legal Obligatorio:</strong> Esta herramienta es un ejercicio académico desarrollado en la clase de <em>Derecho e Inteligencia Artificial</em>. 
+                <strong>No constituye asesoría legal</strong> ni sustituye la consulta con un abogado o consultorio jurídico.
             </p>
         </div>
 
-        <!-- Botones de ejemplo rápido -->
-        <div class="mb-4">
-            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Prueba rápida con un ejemplo:</label>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <button onclick="cargarEjemplo(1)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-lg font-medium border border-slate-300 transition">🩺 Salud EPS</button>
-                <button onclick="cargarEjemplo(2)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-lg font-medium border border-slate-300 transition">🏠 Arriendo</button>
-                <button onclick="cargarEjemplo(3)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-3 rounded-lg font-medium border border-slate-300 transition">📦 Medicina Entregada</button>
+        <div class="mb-5 border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+            <button onclick="toggleConfig()" class="w-full text-left px-4 py-2.5 text-xs font-semibold text-slate-700 flex justify-between items-center hover:bg-slate-100 transition">
+                <span class="flex items-center gap-1.5">
+                    <span>⚙️</span> <strong>Configuración del Motor de IA</strong> 
+                    <span id="aiBadgeStatus" class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-medium">IA Integrada Activa</span>
+                </span>
+                <span id="configArrow" class="text-slate-400">▼</span>
+            </button>
+            <div id="configBody" class="hidden p-4 border-t border-slate-200 bg-white space-y-3 text-xs">
+                <div>
+                    <label class="block font-medium text-slate-700 mb-1">Clave de API de OpenRouter (Opcional):</label>
+                    <input type="password" id="openRouterKeyInput" placeholder="sk-or-v1-..." class="w-full p-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none" onchange="guardarConfig()">
+                    <p class="text-[11px] text-slate-500 mt-1">
+                        Si tienes una API key gratuita de OpenRouter (<a href="https://openrouter.ai/keys" target="_blank" class="text-blue-600 underline">openrouter.ai</a>), pégala aquí. Si la dejas vacía, la app usará automáticamente el motor de IA gratuito integrado.
+                    </p>
+                </div>
             </div>
         </div>
 
-        <!-- Área de texto -->
-        <div class="mb-5">
-            <label class="block text-sm font-semibold text-slate-700 mb-1">Pega aquí el "Resuelve" de la sentencia:</label>
-            <textarea id="sentenciaInput" rows="4" class="w-full p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm" placeholder="Ejemplo: PRIMERO: TUTELAR el derecho a la salud... ORDENAR a la EPS..."></textarea>
+        <div class="mb-4">
+            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Prueba rápida con casos reales:</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button onclick="cargarEjemplo(1)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg font-medium border border-slate-300 transition text-left">🩺 1. Cirugía EPS</button>
+                <button onclick="cargarEjemplo(2)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg font-medium border border-slate-300 transition text-left">📩 2. Petición</button>
+                <button onclick="cargarEjemplo(3)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg font-medium border border-slate-300 transition text-left">🏠 3. Arriendo</button>
+                <button onclick="cargarEjemplo(4)" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 py-2 px-2.5 rounded-lg font-medium border border-slate-300 transition text-left">📦 4. Hecho Superado</button>
+            </div>
         </div>
 
-        <!-- Botón de acción -->
-        <button onclick="traducirSentencia()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
-            <span>✨</span> Traducir a Lenguaje Ciudadano
+        <div class="mb-5">
+            <label class="block text-sm font-semibold text-slate-700 mb-1 flex justify-between">
+                <span>Pega aquí la providencia o el "Resuelve":</span>
+                <span class="text-xs text-slate-400 font-normal">Puedes pegar cualquier fallo judicial</span>
+            </label>
+            <textarea id="sentenciaInput" rows="5" class="w-full p-3.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none text-sm leading-relaxed" placeholder="Ejemplo: JUZGADO CIVIL DEL CIRCUITO. Tutela No. 2026-012. RESUELVE: PRIMERO: TUTELAR el derecho fundamental a la salud... ORDENAR a la entidad..."></textarea>
+        </div>
+
+        <button id="btnTraducir" onclick="traducirConIA()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3.5 px-4 rounded-xl shadow-md transition duration-200 flex items-center justify-center gap-2">
+            <span id="btnIcon">✨</span>
+            <span id="btnText">Traducir a Lenguaje Ciudadano con IA</span>
+            <div id="btnSpinner" class="hidden spinner"></div>
         </button>
 
-        <!-- Resultados -->
+        <div id="aiStatusMessage" class="hidden mt-4 text-center text-xs text-blue-700 bg-blue-50 p-2.5 rounded-lg border border-blue-100 animate-pulse">
+            🤖 La Inteligencia Artificial está leyendo la sentencia, identificando órdenes, plazos y traduciendo a lenguaje cotidiano...
+        </div>
+
         <div id="resultadoContainer" class="hidden mt-8 pt-6 border-t border-slate-200 space-y-4">
             
-            <div id="badgeResultado" class="p-4 rounded-xl font-medium text-sm"></div>
+            <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Traducción para el Ciudadano</span>
+                <span id="badgeModelo" class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-md border border-slate-200 flex items-center gap-1">
+                    <span>⚡</span> Generado por IA
+                </span>
+            </div>
+
+            <div id="tarjetaResultado" class="p-4 rounded-xl border">
+                <div id="tituloResultado" class="font-bold text-base mb-1"></div>
+                <div id="detalleResultado" class="text-sm leading-relaxed"></div>
+            </div>
 
             <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
-                <h3 class="font-bold text-blue-900 text-sm mb-2 flex items-center gap-1">📋 ¿Qué ordenó el juez y en qué plazo?</h3>
-                <ul id="listaOrdenes" class="text-xs text-blue-950 space-y-1.5 list-disc list-inside"></ul>
+                <h3 class="font-bold text-blue-900 text-sm mb-2 flex items-center gap-1.5">
+                    <span>📋</span> ¿Qué ordenó el juez y en qué plazo? (Lista de Chequeo)
+                </h3>
+                <ul id="listaOrdenes" class="text-xs text-blue-950 space-y-2 list-none"></ul>
             </div>
 
             <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
-                <h3 class="font-bold text-emerald-900 text-sm mb-2 flex items-center gap-1">🚶 Tu Ruta de Acción Inmediata:</h3>
-                <ul id="listaRuta" class="text-xs text-emerald-950 space-y-1.5 list-decimal list-inside"></ul>
+                <h3 class="font-bold text-emerald-900 text-sm mb-2 flex items-center gap-1.5">
+                    <span>🚶</span> Tu Ruta de Acción Inmediata (Paso a Paso)
+                </h3>
+                <ol id="listaRuta" class="text-xs text-emerald-950 space-y-2 list-decimal list-inside"></ol>
             </div>
 
-            <div class="bg-slate-100 p-4 rounded-xl">
-                <h3 class="font-bold text-slate-800 text-sm mb-2">📖 Glosario Sencillo:</h3>
-                <div id="glosarioText" class="text-xs text-slate-600 space-y-1"></div>
+            <div class="bg-slate-100 border border-slate-200 p-4 rounded-xl">
+                <h3 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-1.5">
+                    <span>📖</span> Palabras Difíciles Explicadas Fácil (Glosario)
+                </h3>
+                <div id="glosarioText" class="text-xs text-slate-700 space-y-1.5"></div>
             </div>
 
-            <p class="text-center text-[11px] text-slate-400 mt-4">
-                📚 Fundamentado en el Decreto 2591 de 1991 y la Sentencia T-262 de 2022 de la Corte Constitucional.
-            </p>
+            <div class="text-center text-[11px] text-slate-400 pt-2 border-t border-slate-100">
+                📚 <em>Fundamentado en el Decreto 2591 de 1991, la Sentencia T-262 de 2022 de la Corte Constitucional y la Guía de Lenguaje Claro del DNP.</em>
+            </div>
         </div>
     </div>
 
     <script>
+        const SYSTEM_PROMPT = `Eres "SentenciaClara", un asistente experto de la Pontificia Universidad Javeriana que traduce providencias judiciales colombianas (especialmente sentencias de tutela) a lenguaje ciudadano sencillo (nivel A2/B1).
+REGLAS ESTRICTAS:
+1. Elimina latinismos y tecnicismos.
+2. Identifica con exactitud quién debe cumplir, qué debe hacer y el plazo exacto (horas o días hábiles).
+3. Si el fallo niega la tutela o es improcedente, advierte SIEMPRE el plazo de TRES (3) DÍAS HÁBILES a partir de la notificación formal para impugnar (Art. 31 Decreto 2591 de 1991).
+4. No emitas juicios de valor. Responde OBLIGATORIAMENTE en formato JSON con las claves: tipo, resultado_titulo, resultado_detalle, ordenes (array), ruta_accion (array), glosario (objeto).`;
+
         const ejemplos = {
-            1: "PRIMERO: TUTELAR el derecho a la salud de Pedro Gómez. SEGUNDO: ORDENAR a EPS SANITAS que en el término de cuarenta y ocho (48) horas autorice la cirugía y garantice el tratamiento integral. TERCERO: Prevenir sobre sanciones por desacato del artículo 52 del Decreto 2591 de 1991.",
-            2: "PRIMERO: DECLARAR IMPROCEDENTE la acción de tutela instaurada contra Carlos Restrepo por no satisfacer el principio de subsidiariedad al contar con otros mecanismos idóneos en la jurisdicción ordinaria civil.",
-            3: "PRIMERO: DECLARAR la carencia actual de objeto por hecho superado dentro de la tutela contra EPS SURA, toda vez que el medicamento fue suministrado durante el trámite procesal."
+            1: "JUZGADO TERCERO PENAL MUNICIPAL DE BOGOTÁ. Tutela 2026-0312. RESUELVE: PRIMERO: TUTELAR los derechos fundamentales a la salud y a la vida digna del señor Pedro Gómez. SEGUNDO: ORDENAR a la EPS SANITAS que, dentro del término de cuarenta y ocho (48) horas siguientes a la notificación de esta providencia, proceda a autorizar y programar la intervención quirúrgica de reemplazo articular de cadera requerida, garantizando el tratamiento integral derivado de dicha patología. TERCERO: Prevenir a la accionada sobre las sanciones por desacato del artículo 52 del Decreto 2591 de 1991.",
+            2: "JUZGADO PRIMERO CIVIL MUNICIPAL. Tutela 2026-088. RESUELVE: PRIMERO: TUTELAR el derecho fundamental de petición de la ciudadana María López. SEGUNDO: ORDENAR a la NUEVA EPS que en el término perentorio de cuarenta y ocho (48) horas contadas a partir de la notificación, emita respuesta clara, precisa y de fondo a la solicitud radicada el día 10 de octubre, informando la fecha de asignación de cita con especialista.",
+            3: "JUZGADO QUINTO LABORAL DEL CIRCUITO. Tutela 2026-0155. RESUELVE: PRIMERO: DECLARAR IMPROCEDENTE la acción de tutela interpuesta por Juan Restrepo contra Carlos Gómez por no satisfacer el requisito de subsidiariedad, al existir otros medios idóneos de defensa en la jurisdicción ordinaria civil para dirimir la controversia sobre el contrato de arrendamiento.",
+            4: "JUZGADO SEGUNDO DE FAMILIA. Tutela 2026-042. RESUELVE: PRIMERO: DECLARAR la carencia actual de objeto por hecho superado dentro de la acción de tutela contra EPS SURA, toda vez que se acreditó que el medicamento oncológico requerido fue efectivamente entregado a la paciente durante el curso del trámite judicial."
         };
+
+        window.onload = function() {
+            const savedKey = localStorage.getItem("sentenciaclara_openrouter_key");
+            if (savedKey) {
+                document.getElementById("openRouterKeyInput").value = savedKey;
+                actualizarBadge(true);
+            }
+        };
+
+        function toggleConfig() {
+            const body = document.getElementById("configBody");
+            const arrow = document.getElementById("configArrow");
+            if (body.classList.contains("hidden")) {
+                body.classList.remove("hidden");
+                arrow.textContent = "▲";
+            } else {
+                body.classList.add("hidden");
+                arrow.textContent = "▼";
+            }
+        }
+
+        function guardarConfig() {
+            const key = document.getElementById("openRouterKeyInput").value.trim();
+            localStorage.setItem("sentenciaclara_openrouter_key", key);
+            actualizarBadge(!!key);
+        }
+
+        function actualizarBadge(hasKey) {
+            const badge = document.getElementById("aiBadgeStatus");
+            if (hasKey) {
+                badge.className = "bg-blue-100 text-blue-800 text-[10px] px-2 py-0.5 rounded-full font-medium";
+                badge.textContent = "OpenRouter Conectado";
+            } else {
+                badge.className = "bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-medium";
+                badge.textContent = "IA Integrada Activa";
+            }
+        }
 
         function cargarEjemplo(num) {
             document.getElementById('sentenciaInput').value = ejemplos[num];
         }
 
-        function traducirSentencia() {
-            const texto = document.getElementById('sentenciaInput').value.trim().toLowerCase();
+        async function traducirConIA() {
+            const texto = document.getElementById('sentenciaInput').value.trim();
             if (!texto) {
-                alert("Por favor escribe o pega el texto de una sentencia.");
+                alert("Por favor ingresa o pega el texto de una sentencia judicial.");
                 return;
             }
 
-            const contenedor = document.getElementById('resultadoContainer');
-            const badge = document.getElementById('badgeResultado');
-            const ordenes = document.getElementById('listaOrdenes');
-            const ruta = document.getElementById('listaRuta');
-            const glosario = document.getElementById('glosarioText');
+            const btn = document.getElementById('btnTraducir');
+            const btnIcon = document.getElementById('btnIcon');
+            const btnText = document.getElementById('btnText');
+            const btnSpinner = document.getElementById('btnSpinner');
+            const statusMsg = document.getElementById('aiStatusMessage');
+            const resultadoContainer = document.getElementById('resultadoContainer');
 
-            contenedor.classList.remove('hidden');
+            btn.disabled = true;
+            btn.classList.add('opacity-75');
+            btnIcon.classList.add('hidden');
+            btnSpinner.classList.remove('hidden');
+            btnText.textContent = "Procesando con Inteligencia Artificial...";
+            statusMsg.classList.remove('hidden');
+            resultadoContainer.classList.add('hidden');
 
-            if (texto.includes("hecho superado") || texto.includes("carencia")) {
-                badge.className = "p-4 rounded-xl font-medium text-sm bg-slate-100 text-slate-800 border border-slate-300";
-                badge.innerHTML = "⚪ <strong>Proceso Cerrado (Hecho Superado):</strong> El juez verificó que la entidad ya te entregó lo que pedías antes de salir el fallo.";
-                ordenes.innerHTML = "<li>No hay órdenes nuevas ni sanciones pendientes.</li><li>La vulneración a tu derecho cesó durante el trámite.</li>";
-                ruta.innerHTML = "<li>Guarda copia de este fallo como constancia.</li><li>Si te vuelven a suspender el servicio en el futuro, podrás acudir nuevamente al juez.</li>";
-                glosario.innerHTML = "<strong>Hecho superado:</strong> Cuando la entidad cumple antes de que salga la sentencia y el juez ya no necesita dar órdenes obligatorias.";
-            } else if (texto.includes("improcedente") || texto.includes("subsidiariedad")) {
-                badge.className = "p-4 rounded-xl font-medium text-sm bg-amber-100 text-amber-900 border border-amber-300";
-                badge.innerHTML = "🟡 <strong>Tutela Improcedente (Vía Incorrecta):</strong> El juez no revisó el fondo porque la tutela no es para este tipo de reclamos; debes ir a la justicia ordinaria civil.";
-                ordenes.innerHTML = "<li>No se emitieron órdenes contra el demandado en sede de tutela.</li>";
-                ruta.innerHTML = "<li>Tienes <strong>3 DÍAS HÁBILES</strong> desde la notificación para impugnar si consideras que hubo error.</li><li>Si no impugnas, acude a un consultorio jurídico para presentar la demanda ante un juez civil.</li>";
-                glosario.innerHTML = "<strong>Subsidiariedad:</strong> Regla legal que dice que la tutela solo procede cuando no existe otro juicio o juez ordinario disponible.";
-            } else if (texto.includes("tutelar") || texto.includes("conceder") || texto.includes("amparar")) {
-                badge.className = "p-4 rounded-xl font-medium text-sm bg-emerald-100 text-emerald-900 border border-emerald-300";
-                badge.innerHTML = "🟢 <strong>¡Amparo Concedido! (Ganaste la tutela):</strong> El juez protegió tus derechos y le dio una orden obligatoria a la entidad demandada.";
-                ordenes.innerHTML = "<li>La entidad debe autorizar y cumplir lo solicitado sin dilaciones.</li><li><strong>Plazo máximo:</strong> 48 horas hábiles desde la notificación formal.</li><li>Garantía de tratamiento integral para toda la patología.</li>";
-                ruta.innerHTML = "<li>Lleva copia de este fallo a la oficina o correo de tutelas de la entidad demandada hoy mismo.</li><li>Cuenta 48 horas hábiles. Si no cumplen, acude al juzgado y presenta un <em>Incidente de Desacato</em> (Art. 52 Decreto 2591/91).</li>";
-                glosario.innerHTML = "<strong>Tratamiento integral:</strong> La entidad debe cubrir citas, medicinas y exámenes sin pedirte una tutela nueva cada vez.<br><strong>Incidente de desacato:</strong> Solicitud para que el juez sancione con arresto o multa al directivo de la entidad si incumple.";
-            } else {
-                badge.className = "p-4 rounded-xl font-medium text-sm bg-red-100 text-red-900 border border-red-300";
-                badge.innerHTML = "🔴 <strong>Tutela Negada en Primera Instancia:</strong> El juez consideró que no se probó la vulneración a los derechos fundamentales.";
-                ordenes.innerHTML = "<li>No se emitieron órdenes a favor en esta instancia.</li>";
-                ruta.innerHTML = "<li>¡URGENTE! Tienes <strong>3 DÍAS HÁBILES</strong> para presentar tu escrito de impugnación en el juzgado.</li><li>Si no impugnas, el expediente viajará a la Corte Constitucional para eventual revisión.</li>";
-                glosario.innerHTML = "<strong>Impugnación:</strong> Recurso para pedirle a un juez superior que vuelva a revisar tu caso.<br><strong>Eventual revisión:</strong> Trámite donde la Corte Constitucional escoge solo algunas sentencias del país.";
+            const openRouterKey = localStorage.getItem("sentenciaclara_openrouter_key");
+            let dataJSON = null;
+            let modeloUsado = "";
+
+            try {
+                if (openRouterKey) {
+                    statusMsg.textContent = "🤖 Consultando modelo de OpenRouter...";
+                    const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+                        method: "POST",
+                        headers: {
+                            "Authorization": "Bearer " + openRouterKey,
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            model: "meta-llama/llama-3.3-70b-instruct:free",
+                            messages: [
+                                { role: "system", content: SYSTEM_PROMPT },
+                                { role: "user", content: texto }
+                            ]
+                        })
+                    });
+                    if (res.ok) {
+                        const json = await res.json();
+                        dataJSON = extraerJSON(json.choices[0].message.content);
+                        modeloUsado = "OpenRouter (Llama 3.3 70B)";
+                    }
+                }
+
+                if (!dataJSON) {
+                    statusMsg.textContent = "🤖 Analizando sentencia con el motor de Inteligencia Artificial integrado...";
+                    const resAI = await fetch("https://text.pollinations.ai/", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            messages: [
+                                { role: "system", content: SYSTEM_PROMPT },
+                                { role: "user", content: texto }
+                            ],
+                            model: "openai-fast",
+                            jsonMode: true
+                        })
+                    });
+                    if (resAI.ok) {
+                        const rawText = await resAI.text();
+                        dataJSON = extraerJSON(rawText);
+                        modeloUsado = "IA en Vivo (Modelo LLM)";
+                    }
+                }
+
+                if (!dataJSON) {
+                    dataJSON = fallbackAnalisis(texto);
+                    modeloUsado = "Motor Heurístico de Contingencia";
+                }
+
+                renderizarResultado(dataJSON, modeloUsado);
+            } catch (err) {
+                console.error(err);
+                const fallbackData = fallbackAnalisis(texto);
+                renderizarResultado(fallbackData, "Motor Heurístico de Contingencia");
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75');
+                btnIcon.classList.remove('hidden');
+                btnSpinner.classList.add('hidden');
+                btnText.textContent = "Traducir a Lenguaje Ciudadano con IA";
+                statusMsg.classList.add('hidden');
             }
         }
+
+        function extraerJSON(texto) {
+            let limpio = texto.trim();
+            if (limpio.startsWith("```json")) {
+                limpio = limpio.replace(/^```json/, "").replace(/```$/, "").trim();
+            } else if (limpio.startsWith("```")) {
+                limpio = limpio.replace(/^```/, "").replace(/```$/, "").trim();
+            }
+            const start = limpio.indexOf("{");
+            const end = limpio.lastIndexOf("}");
+            if (start !== -1 && end !== -1) {
+                return JSON.parse(limpio.substring(start, end + 1));
+            }
+            return JSON.parse(limpio);
+        }
+
+        function renderizarResultado(data, modelo) {
+            const container = document.getElementById('resultadoContainer');
+            const badgeModelo = document.getElementById('badgeModelo');
+            const tarjeta = document.getElementById('tarjetaResultado');
+            const titulo = document.getElementById('tituloResultado');
+            const detalle = document.getElementById('detalleResultado');
+            const listaOrdenes = document.getElementById('listaOrdenes');
+            const listaRuta = document.getElementById('listaRuta');
+            const glosario = document.getElementById('glosarioText');
+
+            badgeModelo.innerHTML = `<span>⚡</span> ${modelo}`;
+
+            const tipo = (data.tipo || "").toLowerCase();
+            if (tipo.includes("concedida") || tipo.includes("tutelar")) {
+                tarjeta.className = "p-4 rounded-xl border bg-emerald-50 border-emerald-300 text-emerald-950";
+                titulo.className = "font-bold text-base text-emerald-900 mb-1 flex items-center gap-1.5";
+                titulo.innerHTML = `<span>🟢</span> ${data.resultado_titulo || "¡Ganaste la tutela!"}`;
+            } else if (tipo.includes("improcedente")) {
+                tarjeta.className = "p-4 rounded-xl border bg-amber-50 border-amber-300 text-amber-950";
+                titulo.className = "font-bold text-base text-amber-900 mb-1 flex items-center gap-1.5";
+                titulo.innerHTML = `<span>🟡</span> ${data.resultado_titulo || "Tutela Improcedente"}`;
+            } else if (tipo.includes("hecho_superado") || tipo.includes("superado")) {
+                tarjeta.className = "p-4 rounded-xl border bg-slate-100 border-slate-300 text-slate-900";
+                titulo.className = "font-bold text-base text-slate-800 mb-1 flex items-center gap-1.5";
+                titulo.innerHTML = `<span>⚪</span> ${data.resultado_titulo || "Proceso Cerrado por Hecho Superado"}`;
+            } else {
+                tarjeta.className = "p-4 rounded-xl border bg-rose-50 border-rose-300 text-rose-950";
+                titulo.className = "font-bold text-base text-rose-900 mb-1 flex items-center gap-1.5";
+                titulo.innerHTML = `<span>🔴</span> ${data.resultado_titulo || "Tutela Negada"}`;
+            }
+
+            detalle.textContent = data.resultado_detalle || "";
+
+            listaOrdenes.innerHTML = "";
+            if (data.ordenes && data.ordenes.length > 0) {
+                data.ordenes.forEach(ord => {
+                    const li = document.createElement("li");
+                    li.className = "flex items-start gap-2";
+                    li.innerHTML = `<span class="text-blue-600 font-bold">✔</span> <span>${ord}</span>`;
+                    listaOrdenes.appendChild(li);
+                });
+            } else {
+                listaOrdenes.innerHTML = "<li>No se identificaron órdenes perentorias en el fragmento.</li>";
+            }
+
+            listaRuta.innerHTML = "";
+            if (data.ruta_accion && data.ruta_accion.length > 0) {
+                data.ruta_accion.forEach(paso => {
+                    const li = document.createElement("li");
+                    li.textContent = paso;
+                    listaRuta.appendChild(li);
+                });
+            }
+
+            glosario.innerHTML = "";
+            if (data.glosario && Object.keys(data.glosario).length > 0) {
+                for (const [term, def] of Object.entries(data.glosario)) {
+                    const p = document.createElement("p");
+                    p.innerHTML = `<strong>• ${term}:</strong> ${def}`;
+                    glosario.appendChild(p);
+                }
+            }
+
+            container.classList.remove('hidden');
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function fallbackAnalisis(texto) {
+            const t = texto.toLowerCase();
+            if (t.includes("hecho superado") || t.includes("carencia actual de objeto")) {
+                return {
+                    tipo: "hecho_superado",
+                    resultado_titulo: "Proceso Cerrado por Hecho Superado",
+                    resultado_detalle: "El juez constató que la entidad demandada ya cumplió lo solicitado antes de salir esta sentencia.",
+                    ordenes: ["No hay órdenes pendientes inmediatas."],
+                    ruta_accion: ["Guarda una copia de esta sentencia.", "Si vuelven a suspenderte el servicio, acude nuevamente al juez."],
+                    glosario: { "Hecho superado": "Situación donde la entidad cumple antes del fallo." }
+                };
+            } else if (t.includes("improcedente") || t.includes("subsidiariedad")) {
+                return {
+                    tipo: "improcedente",
+                    resultado_titulo: "Tutela Improcedente (Vía Incorrecta)",
+                    resultado_detalle: "El juez resolvió que la tutela no es el mecanismo apropiado para este caso; debes acudir a la justicia ordinaria.",
+                    ordenes: ["No se dictaron órdenes contra la demandada en sede de tutela."],
+                    ruta_accion: [
+                        "Tienes TRES (3) DÍAS HÁBILES desde la notificación para impugnar.",
+                        "Acude a un consultorio jurídico para presentar la demanda ordinaria."
+                    ],
+                    glosario: { "Subsidiariedad": "La tutela solo procede si no hay otro medio judicial idóneo." }
+                };
+            } else if (t.includes("tutelar") || t.includes("conceder") || t.includes("amparar")) {
+                return {
+                    tipo: "concedida",
+                    resultado_titulo: "¡Ganaste la tutela! (Amparo Concedido)",
+                    resultado_detalle: "El juez protegió tus derechos y dio una orden obligatoria a la entidad demandada.",
+                    ordenes: ["Cumplir lo ordenado en un plazo de cuarenta y ocho (48) horas hábiles."],
+                    ruta_accion: [
+                        "Lleva una copia de este fallo hoy a la entidad demandada.",
+                        "Si en 48 horas hábiles no cumplen, presenta un Incidente de Desacato en el juzgado."
+                    ],
+                    glosario: { "Incidente de desacato": "Trámite para sancionar al directivo de la entidad si incumple." }
+                };
+            } else {
+                return {
+                    tipo: "negada",
+                    resultado_titulo: "Tutela Negada en Primera Instancia",
+                    resultado_detalle: "El juez consideró que no se comprobó la vulneración al derecho fundamental reclamado.",
+                    ordenes: ["No se emitieron órdenes favorables en esta instancia."],
+                    ruta_accion: [
+                        "Tienes TRES (3) DÍAS HÁBILES para presentar tu impugnación en el juzgado.",
+                        "Si no impugnas, el expediente va a la Corte Constitucional para eventual revisión."
+                    ],
+                    glosario: { "Impugnación": "Recurso para pedir que un juez superior revise la decisión." }
+                };
+            }
+        }
+    </script>
+</body>
+</html>
     </script>
 </body>
 </html>
